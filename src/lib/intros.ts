@@ -99,8 +99,19 @@ const JSON_FORMATTER: ToolIntro = {
 /** `/json-validator/` — the "find my error" intent. */
 const JSON_VALIDATOR: ToolIntro = {
   paragraphs: [
-    'JSON fails in the same handful of ways, and the parser error position is the fastest way to find them. Paste a payload and this validator reports the exact line and column where parsing stopped — not just "invalid JSON".',
-    'Everything runs in your browser: nothing is uploaded, so a production payload is safe to paste. Once the JSON parses, the workspace switches straight to a formatted tree view, so validating and formatting are the same tool here.',
+    'JSON breaks in the same handful of ways, and the parser error position is the fastest way to spot them. Paste a payload or upload a `.json` or `.txt` file, and this validator runs `JSON.parse` in your browser as you type.',
+    'When the payload is invalid, the output pane marks it `Invalid` and prints the parser error with the line and column where reading stopped. For common mistakes such as missing quotes around a key, unescaped backslashes, or an unclosed string, you also get a short plain-English hint above the raw engine error.',
+    'Once the syntax passes, the status bar turns green (`Valid JSON`) and the right pane renders a collapsible tree view. From the same toolbar you can toggle line numbers, compress the JSON to one line, escape or unescape a string, convert to XML, or download `data.json`.',
+  ],
+  bullets: [
+    { code: 'Expected property name', text: 'A key is missing double quotes, or there is a trailing comma right before a closing brace.' },
+    { code: 'Unterminated string', text: 'A string is missing its closing double quote, or contains a raw line break instead of \\n.' },
+    { code: 'Unexpected token', text: 'The parser hit a character that does not belong there, such as single quotes, a comment, or undefined.' },
+    { code: 'Unescaped \\', text: 'A Windows path or regex uses a single backslash instead of \\\\. The validator tries to recover that automatically when parsing.' },
+  ],
+  paragraphsAfterBullets: [
+    'A typical check: an API client throws a parse error on a response body, or a config file fails on startup. Paste the raw text here, read the line and column in the red error box, fix that character in the left pane, and watch the tree view appear right away. Nothing leaves your browser, so production payloads and tokens stay on your machine.',
+    'Keep in mind that syntax validation only checks JSON grammar. A document can pass `JSON.parse` and still miss a required field or hold a string where your app expects a number. If you need structural rules too, generate a schema from a working sample or read the JSON validation guide on the wiki.',
   ],
   questions: [
     {
@@ -109,11 +120,19 @@ const JSON_VALIDATOR: ToolIntro = {
     },
     {
       q: 'Why is my trailing comma an error?',
-      a: 'JSON does not allow a comma after the last element of an object or array, so {"a": 1,} is invalid. JavaScript, Python, and most editors tolerate it, which is how it survives into production payloads.',
+      a: 'JSON does not allow a comma after the last element of an object or array, so `{"a": 1,}` is invalid. JavaScript, Python, and most editors tolerate it, which is how it survives into production payloads.',
+    },
+    {
+      q: 'Why does the validator stop at the first error?',
+      a: 'Once `JSON.parse` loses track of quotes or braces, everything after that point looks broken. Fixing the first error at the reported line and column reveals the next real issue immediately as you type.',
+    },
+    {
+      q: 'Can I validate comments or single-quoted JSON?',
+      a: 'No. Standard JSON forbids `//` comments, `/* */` blocks, and single-quoted strings. If you just need to clean up JavaScript-style text into valid JSON, paste it into the JSON repair tool instead.',
     },
     {
       q: 'Is valid JSON also correct data?',
-      a: 'No — validation here is syntax only. A payload can parse perfectly and still be missing a field your API expects. Checking the shape (required fields, types) is what JSON Schema is for; see the validation guide on the wiki.',
+      a: 'No — validation here is syntax only. A payload can parse perfectly and still be missing a field your API expects. Checking required fields and types is what JSON Schema is for; see the validation guide on the wiki.',
     },
     {
       q: 'Is my data uploaded anywhere?',
@@ -125,8 +144,19 @@ const JSON_VALIDATOR: ToolIntro = {
 /** `/json-minifier/` — the "shrink this payload" intent. */
 const JSON_MINIFIER: ToolIntro = {
   paragraphs: [
-    'Minifying strips every space, tab, and line break that sits outside a string, turning a readable document into the smallest valid form of the same data. Paste formatted JSON and the minifier returns it as a single line.',
-    'The output is the same data — key order, values, and structure are untouched; only insignificant whitespace goes. And like every tool here it runs in your browser, so nothing is uploaded.',
+    'Minifying strips every space, tab, and line break outside string literals, turning a formatted document into the smallest valid form of the same JSON. Key order, values, and nesting stay untouched; only layout whitespace is removed.',
+    'To minify here, paste your JSON (or upload a `.json` or `.txt` file), then click `Compress` in the toolbar. The workspace runs `JSON.stringify(parsed, null, 0)` in your browser and outputs a single line ready to `Copy` or `Download` as `data.json`.',
+  ],
+  bullets: [
+    { code: 'Compress', text: 'Switches the output pane to single-line minified JSON. Click it again (now labeled Expand) to return to two-space indentation.' },
+    { code: 'Escape', text: 'Turns valid JSON into a single quoted, escaped string you can paste inside another JSON payload, log line, or environment variable.' },
+    { code: 'Copy / Download', text: 'Copies the minified output to your clipboard or saves it locally as data.json.' },
+    { code: 'Line numbers', text: 'Toggle line numbers on or off in the toolbar when switching between minified and formatted views.' },
+  ],
+  paragraphsAfterBullets: [
+    'Before compressing, the tool parses your input to make sure it is valid JSON. If there is a trailing comma or missing quote, you get the exact parser error instead of broken single-line output. Fix the error in the left pane and click `Compress` once the status bar turns green.',
+    'When is minifying worth it? Minify JSON before storing it in a database text column, an environment variable, a URL query, or a single-line server log. Leave API responses formatted during debugging, because HTTP gzip or brotli already shrinks whitespace on the wire.',
+    'One caveat with numbers: because parsing runs in browser JavaScript, integers longer than 15 to 16 digits (such as 64-bit Snowflake IDs) can lose precision when re-printed. If your payloads carry long integer IDs, keep them as strings.',
   ],
   questions: [
     {
@@ -139,11 +169,19 @@ const JSON_MINIFIER: ToolIntro = {
     },
     {
       q: 'Minify or gzip — which do I need?',
-      a: 'They work at different layers. Minifying removes characters from the text; gzip compresses bytes on the wire. For an API response, gzip (or brotli) does most of the work, but minifying still helps anywhere the raw text is stored or logged.',
+      a: 'They work at different layers. Minifying removes characters from the text; gzip compresses bytes on the wire. For an API response, gzip (or brotli) does most of the work, but minifying still helps anywhere the raw text is stored, logged, or stuffed into a cookie or env var.',
+    },
+    {
+      q: 'Why do I need to click Compress after pasting?',
+      a: 'The workspace starts in formatted view so you can verify your input is valid first. Clicking `Compress` in the toolbar collapses the output to one line, and clicking it again expands it back.',
+    },
+    {
+      q: 'Can I minify JSON with comments or trailing commas?',
+      a: 'No — those are not valid JSON, so `JSON.parse` rejects them. Run broken JSON through the repair tool first, then compress the clean output.',
     },
     {
       q: 'Can I get the readable version back?',
-      a: 'Yes — run it through the formatter on the homepage. Minifying is lossless for data, so formatting the same minified text always restores a readable document.',
+      a: 'Yes — click `Expand` in the same toolbar, or paste any minified string into the formatter on the homepage. Minifying is lossless for structure and strings.',
     },
   ],
 };
@@ -151,21 +189,39 @@ const JSON_MINIFIER: ToolIntro = {
 /** `/json-viewer/` — the "explore this structure" intent. */
 const JSON_VIEWER: ToolIntro = {
   paragraphs: [
-    'Reading a large payload as flat text means scrolling past hundreds of lines to find one field. The viewer parses the JSON and renders it as a collapsible tree: expand the branch you care about, collapse the rest, and see keys, values, and types at a glance.',
-    'Paste text or drop a .json file — it all happens in your browser, so nothing leaves your machine. The same workspace also validates and formats, so a payload that fails to parse shows the exact error position instead of a blank tree.',
+    'Reading a large JSON response as flat text means scrolling past hundreds of lines to trace one nested field. This viewer parses your input and draws an interactive tree: expand only the branch you need, fold everything else, and read types by color at a glance.',
+    'Paste text, click `Paste`, or upload a `.json` or `.txt` file. Everything runs locally in your browser tab with zero server calls, so production responses, auth tokens, and customer records stay on your machine.',
+  ],
+  bullets: [
+    { code: '▼ / ▶', text: 'Click the arrow beside any object or array to fold or unfold that branch.' },
+    { code: '... N items', text: 'Collapsed arrays show their item count; collapsed objects show their key count (... N keys).' },
+    { code: 'Color coding', text: 'Keys appear in red, strings in green, numbers in blue, booleans in purple, and null in gray.' },
+    { code: 'Remove escapes', text: 'If you paste an escaped JSON string (common in server logs), the toolbar highlights this button so you can unescape it straight into a tree.' },
+  ],
+  paragraphsAfterBullets: [
+    'A quick workflow for reading a noisy API response: paste the payload, collapse top-level keys you don\'t care about (like `headers` or `metadata`), and open just the `data` or `errors` branch. You can also toggle line numbers off in the toolbar when copying values out, click `Example` to test with a sample nested object, or switch to `Compress` or `To XML` without losing your input.',
+    'If the JSON has a syntax mistake, the viewer displays the parser error position instead of a blank screen. For payloads up to a few megabytes, the tree renders smoothly on a normal laptop. If you open a huge dump of tens of megabytes and the browser slows down, filter out the branch you care about first with the JSONPath evaluator.',
   ],
   questions: [
     {
       q: 'How do I explore a deeply nested response?',
-      a: 'Collapse everything first, then expand only the branch you need. That turns a wall of text into a path you can walk down — much faster than scanning raw text for one field.',
+      a: 'Collapse the outer branches you do not need, then expand only the path you are debugging. Each folded node shows how many keys or items sit inside it, which makes scanning large payloads much faster than scrolling raw text.',
     },
     {
       q: 'Viewer vs formatter — what is the difference?',
-      a: 'Same engine, two lenses: the formatter pretty-prints the text with indentation, the viewer renders the parsed structure as a tree you can fold. This workspace does both, so you never have to pick.',
+      a: 'Same engine, two lenses: the formatter pretty-prints the text with indentation, and the viewer renders the parsed structure as a tree you can fold. This workspace does both, so you never have to pick.',
+    },
+    {
+      q: 'Can I view escaped JSON from a log line?',
+      a: 'Yes. Paste the escaped string into the left pane — the tool detects double-encoded JSON automatically and enables `Remove escapes` in the toolbar so you can inspect it as a normal tree.',
     },
     {
       q: 'Can I view invalid JSON?',
-      a: 'A tree requires parseable input, so invalid JSON shows the validator error with its line and column instead. Fix the character it points at and the tree appears.',
+      a: 'A tree requires parseable input, so invalid JSON shows the validator error with its line and column instead. Fix the character it points at and the tree appears immediately.',
+    },
+    {
+      q: 'How large a file can the viewer open?',
+      a: 'There is no upload limit because no file is sent anywhere. Payloads of a few megabytes load quickly; very large files (tens of megabytes) can make any browser tree sluggish because every node becomes a DOM element.',
     },
     {
       q: 'Is my data uploaded anywhere?',
@@ -203,20 +259,35 @@ const JSON_REPAIR: ToolIntro = {
 /** `/jsonpath/` — the "query this JSON" intent. */
 const JSONPATH_INTRO: ToolIntro = {
   paragraphs: [
-    'JSONPath is a query language for JSON: instead of scrolling through a payload, you write an expression like `$.store.book[*].author` and get just the matching values back. This evaluator runs your query live as you type, against JSON you paste or drop in.',
-    'Queries run in your browser via jsonpath-plus (the most-used JSONPath library on npm) — nothing is uploaded, so you can test against a real production response.',
+    'JSONPath is a query language for JSON. Instead of scrolling through a long payload, you write an expression like `$.store.book[*].author` and get only the matching values back.',
+    'Paste your JSON on the left (or click `Example` to load the sample bookstore data) and edit the expression in the top `JSONPath` bar. Matches update live on the right via `jsonpath-plus`, formatted as a JSON array ready to `Copy` — all inside your browser with no uploads.',
   ],
   bullets: [
-    { code: '$', text: 'The root object or array — every expression starts here.' },
-    { code: '.name', text: 'A child key: `$.user.name` reads `name` inside `user`.' },
-    { code: '[*]', text: 'Every element of an array: `$.items[*].id` collects every `id`.' },
-    { code: '..author', text: 'Recursive descent: every `author` anywhere in the document.' },
-    { code: '[?(@.price < 10)]', text: 'A filter: only elements whose `price` is under 10.' },
+    { code: '$', text: 'The root object or array. Every JSONPath expression starts here.' },
+    { code: '.name', text: 'Reads a child key, such as $.user.name for name inside user.' },
+    { code: "['my-key']", text: 'Bracket notation for keys that contain hyphens, spaces, or dots.' },
+    { code: '[0] / [0:2]', text: 'Selects one array item by index, or a slice from start up to end.' },
+    { code: '[*]', text: 'Matches every element of an array, such as $.store.book[*].title.' },
+    { code: '..author', text: 'Recursive descent: finds every author key at any depth in the document.' },
+    { code: '[?(@.price < 10)]', text: 'Filter expression: keeps only items where the condition holds true (@ means the current item).' },
+  ],
+  paragraphsAfterBullets: [
+    'Try it with the `Example` data right above: `$.store.book[*].author` pulls all three author names, `$.store.book[?(@.price < 10)].title` returns only the titles under $10, and `$..price` collects every price across both `book` and `bicycle`. Inside filters, you can combine comparisons with `&&` or `||`, such as `[?(@.price < 10 && @.author == "Roberts")]`.',
+    'Three traps trip people up most often. First, JSONPath key names are case-sensitive, so `$.User` will not match `user`. Second, if a path crosses an array, you need `[*]` or an index like `[0]` before reading keys inside its elements. Third, keys with hyphens like `created-at` fail with dot notation — wrap them in brackets as `$[\'created-at\']`.',
+    'When nothing matches, the `Matches` pane tells you `"No matches - check the path segment by segment."` Start from `$` and add one segment at a time until you see where the path stops matching. If your JSON itself has a syntax error, the parser error shows in red instead. Once you get the array you want, click `Copy` in the `Matches` header to grab the JSON output.',
   ],
   questions: [
     {
-      q: 'Why does my expression return nothing?',
-      a: 'The three usual causes: a leading `$` is missing, a key name is case-mismatched (JSONPath is case-sensitive), or the path crosses an array without `[*]`. Check the error line and try the expression one segment at a time.',
+      q: 'Why does my expression return no matches?',
+      a: 'The three usual causes: a leading `$` is missing, a key name has the wrong capitalization (JSONPath is case-sensitive), or the path crosses an array without `[*]`. Start with `$` and add one segment at a time to see where it drops.',
+    },
+    {
+      q: 'Why is the output always wrapped in an array?',
+      a: 'JSONPath evaluators like `jsonpath-plus` return a list of all matching nodes, even when only one value matches. That keeps the output shape consistent between single-match queries and wildcard queries.',
+    },
+    {
+      q: 'How do I query a key with a hyphen or space?',
+      a: "Use bracket notation with single quotes: `$['first-name']` or `$.user['full name']`. Dot notation treats a hyphen as a minus sign.",
     },
     {
       q: 'How do I get all values of one key, anywhere in the document?',
@@ -224,7 +295,7 @@ const JSONPATH_INTRO: ToolIntro = {
     },
     {
       q: 'Is this JSONPath or JMESPath?',
-      a: 'JSONPath (the jsonpath-plus dialect, which covers the common JSONPath features plus extras like filters). JMESPath is a different, AWS-flavored language — the expressions are not interchangeable.',
+      a: 'JSONPath (the `jsonpath-plus` dialect, which supports standard JSONPath plus filters and recursive descent). JMESPath is a different, AWS-flavored language — its expressions are not interchangeable.',
     },
     {
       q: 'Is my data uploaded anywhere?',
@@ -236,21 +307,40 @@ const JSONPATH_INTRO: ToolIntro = {
 /** `/json-diff/` — the "compare two payloads" intent. */
 const JSON_DIFF_INTRO: ToolIntro = {
   paragraphs: [
-    'Paste two JSON documents and this diff shows exactly what changed: fields added, removed, or edited, with old and new values side by side. It compares the parsed structure, so key order and whitespace never produce noise.',
-    'The comparison runs in your browser via jsondiffpatch (the standard open-source JSON diff library) — both payloads stay on your machine, which makes it safe to diff production configs.',
+    'Paste two JSON documents and this comparator shows exactly what changed: fields added, removed, or edited, with old and new values side by side. It parses both payloads first and compares their structure, so formatting differences and object key order never create noise.',
+    'Put the baseline payload in `Original` on the left and the new version in `Changed` on the right, or click `Example` in both panes to try the built-in user record. The diff runs locally via `jsondiffpatch` — nothing leaves your browser, so it is safe for production configs and API responses.',
+  ],
+  bullets: [
+    { code: 'Green', text: 'New keys or array items present in Changed that were missing in Original.' },
+    { code: 'Red', text: 'Keys or array items present in Original that were removed in Changed.' },
+    { code: 'Strike + new', text: 'Edited values show the old value struck through next to the updated value.' },
+    { code: 'Swap sides', text: 'Flips Original and Changed in one click when you pasted the two payloads backwards.' },
+  ],
+  paragraphsAfterBullets: [
+    'If the two payloads have identical data — even if one is minified on one line and the other has four-space indentation and shuffled keys — the `Difference` panel reports `"The two documents are identical."` Unchanged fields are hidden automatically so you can spot real changes inside large responses.',
+    'A common workflow: save an API response from staging in `Original`, paste the response after your code change in `Changed`, and scan the delta for missing fields, renamed keys, or numbers that turned into strings. Use `Swap sides` if you pasted them in the wrong order.',
+    'Both panes must be valid JSON before a diff can run. If either side has a syntax error such as a trailing comma or single quotes, the `Difference` panel shows the `JSON.parse` error instead. Fix the syntax with the validator or repair tool first, then compare again.',
   ],
   questions: [
     {
       q: 'Does key order matter in a JSON diff?',
-      a: 'No. JSON objects are unordered by definition, so this tool compares by key, not position — reordering keys produces an empty diff. Arrays are ordered, so reordering array elements does count as a change.',
+      a: 'No. JSON objects are unordered by definition, so this tool compares by key, not position — reordering keys produces `"The two documents are identical."` Arrays are ordered, so moving an array element to another position does show as a change.',
     },
     {
-      q: 'What do the colors mean?',
-      a: 'Green marks additions, red marks removals, and a changed value shows the old value struck through next to the new one. Unchanged parts of the document are hidden so only the delta shows.',
+      q: 'What do the colors and strikethrough mean?',
+      a: 'Green marks additions, red marks removals, and an edited value shows the old value struck through next to the new one. Unchanged parts of the document are hidden so only the delta shows.',
+    },
+    {
+      q: 'Why does it show a parse error instead of a diff?',
+      a: 'A structural diff needs parsed JSON on both sides. If either `Original` or `Changed` has a syntax error (like a trailing comma or unquoted key), the result box prints the `JSON.parse` error so you know which syntax mistake to fix first.',
     },
     {
       q: 'Can I diff two API responses to spot a contract change?',
-      a: "That's the main use case: paste the old and new responses and the delta shows added fields, removed fields, and type changes at a glance. For an ongoing contract, consider generating a schema from the old response and validating the new one against it.",
+      a: "Yes — that's one of the main uses. Paste the old and new responses and the delta highlights added fields, removed fields, and value type changes at a glance. For ongoing checks, generate a schema from the baseline with the JSON Schema generator.",
+    },
+    {
+      q: 'How do large integer IDs behave in the diff?',
+      a: 'Both inputs are parsed by JavaScript `JSON.parse`, which stores numbers as 64-bit floats. Integers longer than 15 to 16 digits can round to the nearest representable float — if your payloads compare 64-bit IDs, send them as strings.',
     },
     {
       q: 'Is my data uploaded anywhere?',

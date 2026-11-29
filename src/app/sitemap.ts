@@ -57,7 +57,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // to rank — but they are real routes, so they belong in the sitemap.
     {
       url: `${baseUrl}/privacy/`,
-      lastModified: TOOLS_REVISED,
+      lastModified: '2026-11-29',
       changeFrequency: 'yearly',
       priority: 0.3,
     },
@@ -96,11 +96,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const slug of ['json-validator', 'json-minifier', 'json-viewer', 'jsonpath', 'json-diff']) {
     routes.push({
       url: `${baseUrl}/${slug}/`,
-      lastModified: '2026-09-13',
+      lastModified: '2026-11-29',
       changeFrequency: 'weekly',
       priority: 0.9,
     });
   }
+
+  // Per-locale revision overrides when a single language page is updated
+  // independently of the other three locales.
+  const WIKI_LOCALE_REVISED: Partial<Record<string, string>> = {
+    'es/json-api-best-practices': '2026-11-29',
+    'pt/json-validation': '2026-11-29',
+  };
 
   // A locale index is only as fresh as the newest article it lists. `string`, not
   // inferred: `WIKI_ARTICLES` is `as const`, so the accumulator would otherwise
@@ -112,9 +119,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   );
 
   for (const locale of WIKI_LOCALES) {
+    const localeNewest = Object.entries(WIKI_LOCALE_REVISED)
+      .filter(([key]) => key.startsWith(`${locale}/`))
+      .reduce((latest, [, date]) => (date && date > latest ? date : latest), newestArticle);
+
     routes.push({
       url: `${baseUrl}/wiki/${locale}/`,
-      lastModified: newestArticle,
+      lastModified: localeNewest,
       changeFrequency: 'monthly',
       priority: 0.7,
     });
@@ -122,7 +133,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     for (const { slug, revised } of WIKI_ARTICLES) {
       routes.push({
         url: `${baseUrl}/wiki/${locale}/${slug}/`,
-        lastModified: revised,
+        lastModified: WIKI_LOCALE_REVISED[`${locale}/${slug}`] ?? revised,
         changeFrequency: 'monthly',
         priority: 0.7,
       });
