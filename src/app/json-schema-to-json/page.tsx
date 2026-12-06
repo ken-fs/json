@@ -23,6 +23,19 @@ export default function Page() {
             </a>{" "}
             to build a schema from a sample.
           </p>
+          <h3 className="mt-4 font-semibold">Is this a JSON to JSON converter?</h3>
+          <p className="mt-1">
+            Not exactly. It turns a JSON Schema into a sample JSON document. To tidy JSON you
+            already have, use the{" "}
+            <a className="text-[#1261ff] underline" href="/json-minifier/">
+              JSON minifier
+            </a>
+            . To check it, use the{" "}
+            <a className="text-[#1261ff] underline" href="/json-validator/">
+              JSON validator
+            </a>
+            .
+          </p>
         </div>
       </section>
     </>

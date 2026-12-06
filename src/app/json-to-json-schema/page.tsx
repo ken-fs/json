@@ -23,6 +23,15 @@ export default function Page() {
             </a>
             .
           </p>
+          <h3 className="mt-4 font-semibold">How do I generate a JSON Schema from JSON?</h3>
+          <p className="mt-1">
+            Paste a sample document into the tool above and copy the schema it writes. Then test
+            more samples against it with the{" "}
+            <a className="text-[#1261ff] underline" href="/json-validator/">
+              JSON validator
+            </a>
+            .
+          </p>
         </div>
       </section>
     </>

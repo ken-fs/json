@@ -26,6 +26,23 @@ export default function Page() {
             </a>
             .
           </p>
+          <h3 className="mt-4 font-semibold">Is this an online JSON YAML converter?</h3>
+          <p className="mt-1">
+            Yes. Paste JSON, get YAML. For the opposite direction, use{" "}
+            <a className="text-[#1261ff] underline" href="/yaml-to-json/">
+              YAML to JSON
+            </a>
+            .
+          </p>
+          <h3 className="mt-4 font-semibold">Why convert JSON to YAML?</h3>
+          <p className="mt-1">
+            YAML allows <code>#</code> comments and JSON does not. That makes it handier for config
+            files people edit by hand. See{" "}
+            <a className="text-[#1261ff] underline" href="/wiki/en/json-vs-yaml/">
+              JSON vs YAML
+            </a>{" "}
+            for the trade-offs.
+          </p>
         </div>
       </section>
     </>
