@@ -9,13 +9,13 @@ import { ArrowLeftIcon, BookOpenIcon, CodeBracketIcon, DocumentTextIcon, GlobeAl
 const META: WikiMetaInput = {
   locale: 'en',
   slug: 'json-guide',
-  title: 'Complete JSON Guide: Syntax, Types & Best Practices',
-  description: 'How JSON syntax works, which data types it supports, and where it fits. Worked examples of objects, arrays, nesting, and the mistakes that break parsers.',
+  title: 'JSON: What It Is, a JSON Example and How to Open a .json File',
+  description: 'JSON is a text format for sharing data. Copy a JSON example, read a nested value, and check a .json file for syntax errors in your browser.',
   keywords: 'JSON,data format,API,REST,JavaScript,data exchange,JSON tutorial,JSON syntax,JSON examples',
-  socialTitle: 'Complete JSON Guide',
+  socialTitle: 'JSON: Syntax and File Examples',
   section: 'Fundamentals',
   publishedTime: '2025-01-15',
-  modifiedTime: '2026-08-03',
+  modifiedTime: '2026-12-14',
 };
 
 export const metadata: Metadata = wikiMetadata(META);
@@ -49,10 +49,11 @@ export default function JSONGuideEnglishPage() {
           {/* Header */}
           <header className="mb-12">
             <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
-              Complete JSON Guide
+              JSON: What It Is and How to Read a .json File
             </h1>
             <p className="text-xl text-gray-600 dark:text-gray-300 leading-relaxed">
-              Deep dive into JSON (JavaScript Object Notation): the standard format for modern data exchange
+              JSON (JavaScript Object Notation) is a text format for sharing data between programs.
+              A .json file stores that text. You can open it in a text editor.
             </p>
           </header>
 
@@ -80,14 +81,29 @@ export default function JSONGuideEnglishPage() {
             <section id="what-is-json" className="mb-12">
               <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
                 <DocumentTextIcon className="w-8 h-8 mr-3 text-blue-600" />
-                What is JSON?
+                JSON example: a .json file you can copy
               </h2>
               
               <div className="bg-blue-50 dark:bg-blue-900/20 p-6 rounded-lg mb-6">
                 <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                  <strong>JSON (JavaScript Object Notation)</strong> is a lightweight, text-based data interchange format.
-                  Despite having &ldquo;JavaScript&rdquo; in its name, JSON is actually a language-independent data format,
-                  with native support for parsing and generation in virtually all modern programming languages.
+                  Save this example as <code>order.json</code> in a plain text editor.
+                </p>
+                <pre>{`{
+  "id": "007",
+  "paid": false,
+  "items": [
+    { "name": "Pen", "quantity": 2 },
+    { "name": "Notebook", "quantity": 1 }
+  ],
+  "shippedAt": null
+}`}</pre>
+                <p>
+                  The braces mark one order. The square brackets hold a list of items.
+                  In JavaScript, <code>order.items[0].quantity</code> reads the first item’s quantity: <strong>2</strong>.
+                </p>
+                <p>
+                  Keep the quotes around <code>&quot;007&quot;</code>. Without them, the leading zeros make the number invalid.
+                  Try removing the quotes in the <Link href="/json-validator/">JSON validator</Link> to see the error.
                 </p>
               </div>
 
