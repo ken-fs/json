@@ -10,17 +10,25 @@ export default function Page() {
         <div className="mx-auto max-w-3xl border-t border-[#dedede] pt-6">
           <h2 className="text-lg font-semibold">Convert an XML file to JSON</h2>
           <p className="mt-1">
-            Open the .xml file in any text editor, copy everything, and paste it into the box
-            above. The JSON shows up right away. Copy it into a new .json file. The conversion runs
-            in your browser, so the XML isn&apos;t sent anywhere.
+            Paste XML into the converter above, then copy the JSON into a .json file.
+            The conversion runs in your browser.
           </p>
           <p className="mt-1">
-            Check numbers like postcodes after converting. XML has no types, so{" "}
-            <code>02134</code> can come out as the number 2134. To check the result, use the{" "}
+            Check postcodes before saving. The converter reads <code>02134</code> as 2134.
+            Restore it as <code>&quot;02134&quot;</code> to keep the zero. Check JSON syntax with the{" "}
             <a className="text-[#1261ff] underline" href="/json-validator/">
               JSON validator
             </a>
             .
+          </p>
+          <h2 className="mt-6 text-lg font-semibold">XML to JSON example: repeated tags</h2>
+          <p className="mt-1">Paste this list into the converter:</p>
+          <pre className="overflow-x-auto">{`<list id="A"><item>Tea</item><item>Milk</item></list>`}</pre>
+          <p className="mt-1">The id attribute becomes @id. Both items share one array:</p>
+          <pre className="overflow-x-auto">{`{"list":{"@id":"A","item":["Tea","Milk"]}}`}</pre>
+          <p className="mt-1">
+            Remove the Milk element and <code>list.item</code> becomes the string <code>&quot;Tea&quot;</code>.
+            If your code expects an array, test both versions before importing a batch.
           </p>
           <h2 className="mt-6 text-lg font-semibold">Quick answers: XML to JSON in JavaScript</h2>
           <h3 className="mt-4 font-semibold">How do I convert XML to JSON in JavaScript?</h3>
