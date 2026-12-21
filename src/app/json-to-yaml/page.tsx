@@ -26,13 +26,16 @@ export default function Page() {
             </a>
             .
           </p>
-          <h3 className="mt-4 font-semibold">Is this an online JSON YAML converter?</h3>
+          <h3 className="mt-4 font-semibold">JSON to YAML example: a list of mixed values</h3>
+          <p className="mt-1">Paste this JSON to compare a boolean with a string:</p>
+          <pre><code>{`{"flags":[true,"true",false]}`}</code></pre>
+          <p className="mt-1">In YAML, each dash starts a list item:</p>
+          <pre><code>{`flags:
+  - true
+  - "true"
+  - false`}</code></pre>
           <p className="mt-1">
-            Yes. Paste JSON, get YAML. For the opposite direction, use{" "}
-            <a className="text-[#1261ff] underline" href="/yaml-to-json/">
-              YAML to JSON
-            </a>
-            .
+            Keep the quotes on the second item. Removing them turns the text into a boolean.
           </p>
           <h3 className="mt-4 font-semibold">Why convert JSON to YAML?</h3>
           <p className="mt-1">
