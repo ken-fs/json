@@ -10,9 +10,8 @@ export default function Page() {
         <div className="mx-auto max-w-3xl border-t border-[#dedede] pt-6">
           <h2 className="text-lg font-semibold">How to convert JSON to Dart</h2>
           <p className="mt-1">
-            Paste a sample of your JSON into the input box. Dart classes with{" "}
-            <code>fromJson</code> and <code>toJson</code> appear next to it. Copy them into a
-            .dart file in your Flutter project.
+            Paste JSON to generate Dart classes with <code>fromJson</code> and <code>toJson</code>.
+            Copy the classes into a <code>.dart</code> file in your Flutter project.
           </p>
           <p className="mt-1">
             Every nested object gets its own class. Use a sample with real values, because the
@@ -29,6 +28,22 @@ export default function Page() {
               JSON to Kotlin
             </a>
             .
+          </p>
+          <h3 className="mt-4 font-semibold">How to read a JSON string in Flutter</h3>
+          <p className="mt-1">
+            Try <code>{'{"id":7,"name":"Mia"}'}</code> in the converter. The generated factory
+            expects a map, so decode the response text first. Replace <code>User</code> with
+            your generated class name.
+          </p>
+          <pre className="mt-2 overflow-x-auto"><code>{`import 'dart:convert';
+
+User readUser(String body) {
+  final data = jsonDecode(body) as Map<String, dynamic>;
+  return User.fromJson(data);
+}`}</code></pre>
+          <p className="mt-1">
+            If the response starts with <code>[</code>, decode it as a list instead.
+            Call <code>User.fromJson</code> on each object, not on the whole list.
           </p>
         </div>
       </section>
